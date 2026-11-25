@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+/* EchoSense Editorial Palette: Wine Red, Crimson, Glossy Black, Warm Gold */
+@theme {
+  --color-bg-primary: #0D0507;
+  --color-bg-sidebar: #16070B;
+  --color-bg-card: #1E0A10;
+  --color-bg-elevated: #2A0E16;
+  --color-bg-hover: #38131E;
+  --color-accent-primary: #C81D3B;       /* Luminous Crimson */
+  --color-accent-primary-hover: #E12D4D;
+  --color-accent-secondary: #D4AF37;     /* Refined Warm Gold */
+  --color-success: #4ADE80;
+  --color-warning: #E5B94C;
+  --color-danger: #F87171;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #D8C7CC;
+  --color-text-muted: #987C84;
+  --color-border: rgba(212, 175, 55, 0.22);
+  --color-border-hover: rgba(212, 175, 55, 0.5);
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overflow-x: clip;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, a, input, select, textarea {
+  transition: all 0.15s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-secondary);
+  outline-offset: 2px;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-card) 25%,
+    var(--color-bg-elevated) 50%,
+    var(--color-bg-card) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+.glow-primary {
+  box-shadow: 0 0 32px rgba(200, 29, 59, 0.25);
+}
+.glow-secondary {
+  box-shadow: 0 0 28px rgba(212, 175, 55, 0.2);
+}
+.glow-success {
+  box-shadow: 0 0 24px rgba(74, 222, 128, 0.15);
+}
