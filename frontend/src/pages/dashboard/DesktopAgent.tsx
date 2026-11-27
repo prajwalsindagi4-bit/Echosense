@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Monitor,
   Activity,
@@ -7,6 +8,8 @@ import {
   Download,
   Terminal,
 } from 'lucide-react';
+import { localAgent, type LocalAgentStatus } from '@/services/localAgent';
+import { useNotification } from '@/contexts/NotificationContext';
 import { Card, Badge, Button } from '@/components/ui';
 
 const setupSteps = [
@@ -57,6 +60,44 @@ const agentFeatures = [
 ];
 
 export default function DesktopAgentPage() {
+  const { notify } = useNotification();
+  const [agentStatus, setAgentStatus] = useState<LocalAgentStatus | null>(null);
+  const [toggling, setToggling] = useState(false);
+
+  const refreshStatus = () => {
+    localAgent
+      .getStatus()
+      .then((s) => setAgentStatus(s))
+      .catch(() => setAgentStatus(null));
+  };
+
+  useEffect(() => {
+    refreshStatus();
+    const timer = window.setInterval(refreshStatus, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const handleToggleMonitoring = async () => {
+    setToggling(true);
+    try {
+      const next = agentStatus?.monitoring
+        ? await localAgent.stopMonitoring()
+        : await localAgent.startMonitoring();
+      setAgentStatus(next);
+      notify(
+        'success',
+        next.monitoring ? 'Monitoring started' : 'Monitoring stopped',
+        next.monitoring
+          ? 'Local YAMNet + SVM microphone monitoring is active.'
+          : 'Monitoring stopped and Windows volume restored.'
+      );
+    } catch (err: any) {
+      notify('error', 'Desktop Agent error', err?.message);
+    } finally {
+      setToggling(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -75,46 +116,81 @@ export default function DesktopAgentPage() {
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h2 className="text-lg font-semibold">Not Installed</h2>
-                <Badge variant="danger" dot>
-                  Not Connected
+                <h2 className="text-lg font-semibold">
+                  {agentStatus ? 'Local Agent Running' : 'Not Installed / Not Running'}
+                </h2>
+                <Badge
+                  variant={agentStatus ? (agentStatus.monitoring ? 'success' : 'info') : 'danger'}
+                  dot
+                >
+                  {agentStatus
+                    ? agentStatus.monitoring
+                      ? 'Monitoring Active'
+                      : 'Connected'
+                    : 'Not Connected'}
                 </Badge>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">
-                No Windows desktop agent is currently paired with this account.
+                {agentStatus
+                  ? 'Listening on 127.0.0.1:5055 on this Windows computer.'
+                  : 'Install and run EchoSense Desktop Agent on this Windows computer.'}
               </p>
             </div>
           </div>
 
-          <Button disabled icon={<Download className="w-4 h-4" />}>
-            Download Agent (Coming Soon)
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {agentStatus && (
+              <Button
+                variant={agentStatus.monitoring ? 'danger' : 'primary'}
+                loading={toggling}
+                onClick={handleToggleMonitoring}
+              >
+                {agentStatus.monitoring ? 'Stop Monitoring' : 'Start Monitoring'}
+              </Button>
+            )}
+              <a
+                href={import.meta.env.VITE_AGENT_DOWNLOAD_URL || '/downloads/EchoSenseSetup.exe'}
+                download="EchoSenseSetup.exe"
+              >
+                <Button variant={agentStatus ? 'secondary' : 'primary'} icon={<Download className="w-4 h-4" />}>
+                  Download Windows Installer
+                </Button>
+              </a>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 pt-5">
           <div>
-            <p className="text-xs text-text-muted">Device Name</p>
-            <p className="text-sm font-medium mt-1">—</p>
+            <p className="text-xs text-text-muted">Endpoint</p>
+            <p className="text-sm font-medium mt-1">127.0.0.1:5055</p>
           </div>
           <div>
             <p className="text-xs text-text-muted">Operating System</p>
-            <p className="text-sm font-medium mt-1">—</p>
+            <p className="text-sm font-medium mt-1">Windows</p>
           </div>
           <div>
-            <p className="text-xs text-text-muted">Agent Version</p>
-            <p className="text-sm font-medium mt-1">—</p>
+            <p className="text-xs text-text-muted">Custom Classifiers</p>
+            <p className="text-sm font-medium mt-1 truncate">
+              {agentStatus?.custom_sounds?.length
+                ? agentStatus.custom_sounds.join(', ')
+                : 'None'}
+            </p>
           </div>
           <div>
             <p className="text-xs text-text-muted">Microphone</p>
-            <p className="text-sm font-medium mt-1">—</p>
+            <p className="text-sm font-medium mt-1 truncate">{agentStatus?.mic_name || '—'}</p>
           </div>
           <div>
-            <p className="text-xs text-text-muted">Last Heartbeat</p>
-            <p className="text-sm font-medium mt-1">—</p>
+            <p className="text-xs text-text-muted">Last Detection</p>
+            <p className="text-sm font-medium mt-1 truncate">
+              {agentStatus?.last_detection || '—'}
+            </p>
           </div>
           <div>
             <p className="text-xs text-text-muted">Monitoring State</p>
-            <p className="text-sm font-medium mt-1">—</p>
+            <p className="text-sm font-medium mt-1">
+              {agentStatus ? (agentStatus.monitoring ? 'Active' : 'Stopped') : 'Offline'}
+            </p>
           </div>
         </div>
       </Card>

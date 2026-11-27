@@ -1,0 +1,31 @@
+# EchoSense Desktop Agent Dependencies
+
+# Audio capture
+sounddevice>=0.5.0
+numpy>=1.26.0
+scipy>=1.11.0
+
+# ML inference (YAMNet + Custom SVM from Model/EchoMlModel.ipynb)
+tensorflow>=2.15.0
+tensorflow-hub>=0.16.0
+scikit-learn>=1.3.0
+pandas>=2.0.0
+soundfile>=0.12.0
+imageio-ffmpeg>=0.4.9
+
+# Backend communication
+requests>=2.31.0
+
+# Supabase auth
+supabase>=2.0.0
+gotrue>=2.0.0
+
+# Windows volume control
+pycaw>=20230407
+comtypes>=1.4.0
+
+# Desktop notifications
+plyer>=2.1.0
+
+# Environment
+python-dotenv>=1.0.0

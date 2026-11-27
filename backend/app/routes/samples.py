@@ -3,9 +3,10 @@
 import logging
 import os
 import uuid
-from flask import Blueprint, request, g
+from flask import Blueprint, request, g, send_file
 from app.middleware.auth import require_auth
 from app.services.supabase_client import get_supabase
+from app.services.ml_enrollment import enqueue_enrollment, get_profile_npz_path
 from app.utils.validation import success_response, error_response
 
 logger = logging.getLogger(__name__)
@@ -87,16 +88,27 @@ def upload_sample(sound_id):
         except json.JSONDecodeError:
             pass
 
-        # Store locally for now (Supabase Storage integration can be added)
+        # Store locally and attempt Supabase Storage upload (bucket: sound-samples)
         upload_dir = os.path.join(
             os.getenv('UPLOAD_FOLDER', 'uploads'),
             g.user_id, sound_id
         )
         os.makedirs(upload_dir, exist_ok=True)
-        local_path = os.path.join(upload_dir, f'{uuid.uuid4()}{file_ext}')
+        filename = os.path.basename(storage_path)
+        local_path = os.path.join(upload_dir, filename)
 
         with open(local_path, 'wb') as f:
             f.write(audio_data)
+
+        try:
+            content_type = audio_file.content_type or f'audio/{file_ext.lstrip(".")}'
+            supabase.storage.from_('sound-samples').upload(
+                storage_path,
+                audio_data,
+                {'content-type': content_type}
+            )
+        except Exception as storage_err:
+            logger.debug(f'Supabase Storage upload skipped/failed (using local fallback): {storage_err}')
 
         # Save sample record
         result = supabase.table('sound_samples').insert({
@@ -166,14 +178,13 @@ def delete_sample(sample_id):
 @samples_bp.route('/sounds/<sound_id>/enrollment', methods=['POST'])
 @require_auth
 def start_enrollment(sound_id):
-    """Start the enrollment process for a sound profile.
-    This sets the status to awaiting_processing for the ML service to pick up."""
+    """Start the enrollment process for a sound profile using YAMNet feature extraction."""
     try:
         supabase = get_supabase()
 
         # Verify ownership
         sound = supabase.table('sound_profiles') \
-            .select('id, status') \
+            .select('id, sound_name, status') \
             .eq('id', sound_id) \
             .eq('user_id', g.user_id) \
             .execute()
@@ -191,17 +202,13 @@ def start_enrollment(sound_id):
         if not samples.data:
             return error_response('No samples found. Record at least one sample before enrollment.', 400)
 
-        # Update status to awaiting_processing
-        result = supabase.table('sound_profiles') \
-            .update({'status': 'awaiting_processing'}) \
-            .eq('id', sound_id) \
-            .eq('user_id', g.user_id) \
-            .execute()
+        sound_name = sound.data[0].get('sound_name', sound_id)
+        status = enqueue_enrollment(g.user_id, sound_id, sound_name)
 
         return success_response({
             'sound_id': sound_id,
-            'status': 'awaiting_processing',
-            'message': 'Enrollment queued. The ML service will process this when available.',
+            'status': status,
+            'message': 'Enrollment started with YAMNet feature extraction.',
         })
 
     except ConnectionError:
@@ -209,6 +216,33 @@ def start_enrollment(sound_id):
     except Exception as e:
         logger.error(f'Error starting enrollment: {e}')
         return error_response('Failed to start enrollment', 500)
+
+
+@samples_bp.route('/sounds/<sound_id>/model', methods=['GET'])
+@require_auth
+def download_sound_model(sound_id):
+    """Download the enrolled .npz feature profile for the desktop agent."""
+    try:
+        supabase = get_supabase()
+        sound = supabase.table('sound_profiles') \
+            .select('id') \
+            .eq('id', sound_id) \
+            .eq('user_id', g.user_id) \
+            .execute()
+
+        if not sound.data:
+            return error_response('Sound profile not found', 404)
+
+        npz_path = get_profile_npz_path(g.user_id, sound_id)
+        if not npz_path.exists():
+            return error_response('Enrolled model profile not found', 404)
+
+        return send_file(npz_path, as_attachment=True, download_name=f'{sound_id}.npz')
+    except ConnectionError:
+        return error_response('Database not configured', 503)
+    except Exception as e:
+        logger.error(f'Error downloading sound model: {e}')
+        return error_response('Failed to download sound model', 500)
 
 
 @samples_bp.route('/sounds/<sound_id>/enrollment-status', methods=['GET'])

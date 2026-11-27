@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { PREDEFINED_CATEGORIES } from '@/types';
 import { soundsApi, samplesApi } from '@/services/api';
+import { localAgent } from '@/services/localAgent';
 import { useNotification } from '@/contexts/NotificationContext';
 import { Button, Input, Card, Badge } from '@/components/ui';
 
@@ -160,6 +161,20 @@ export default function AddSoundPage() {
     setSaveError('');
 
     try {
+      const exactName = soundName.trim();
+
+      if (soundType === 'personalized') {
+        if (samples.length !== 5) {
+          throw new Error('Please record exactly 5 audio samples before saving.');
+        }
+        // 1. Enroll on local desktop agent first (5 samples x 4 = 20 training inputs + SVM retrain)
+        await localAgent.enrollSound(
+          exactName,
+          samples.map((s) => s.blob)
+        );
+      }
+
+      // 2. Store metadata in Supabase under the exact user-entered name
       const payload =
         soundType === 'predefined'
           ? {
@@ -170,7 +185,7 @@ export default function AddSoundPage() {
               category: selectedPredefined,
             }
           : {
-              sound_name: soundName.trim(),
+              sound_name: exactName,
               sound_type: 'personalized',
               category,
               description: description.trim(),
@@ -182,13 +197,13 @@ export default function AddSoundPage() {
 
       if (soundType === 'personalized' && soundId) {
         for (const sample of samples) {
-          await samplesApi.upload(soundId, sample.blob, { duration: sample.duration });
+          await samplesApi.upload(soundId, sample.blob, { duration: sample.duration }).catch(() => {});
         }
       }
 
-      notify('success', 'Sound enrolled', 'Your recording has been saved.');
+      notify('success', 'Sound enrolled', `"${exactName || payload.sound_name}" is trained and ready for monitoring.`);
     } catch (err: any) {
-      setSaveError(err?.message || 'Failed to save enrollment. Ensure the backend is running.');
+      setSaveError(err?.message || 'Failed to enroll sound with the local Desktop Agent.');
       notify('error', 'Save failed', err?.message);
     } finally {
       setSaving(false);
@@ -386,25 +401,27 @@ export default function AddSoundPage() {
         <Card className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Record sound samples</h2>
+              <h2 className="text-lg font-semibold">Record 5 sound samples</h2>
               <p className="text-xs text-text-secondary mt-0.5">
-                Browser recording is provided as a fallback. Multiple samples improve future ML
-                accuracy.
+                Record exactly 5 samples ({samples.length}/5). Each sample is used 4 times (20 training inputs) to train your custom SVM classifier locally.
               </p>
             </div>
             <Badge variant={micPermission === 'denied' ? 'danger' : 'info'}>
-              Mic: {micPermission}
+              {samples.length} / 5 Samples
             </Badge>
           </div>
 
           <div className="flex flex-col items-center justify-center py-8 bg-bg-elevated rounded-xl border border-border space-y-4">
             <button
               type="button"
+              disabled={!isRecording && samples.length >= 5}
               onClick={isRecording ? stopRecording : startRecording}
-              className={`w-20 h-20 rounded-full flex items-center justify-center text-white shadow-lg transition-transform cursor-pointer ${
-                isRecording
-                  ? 'bg-danger animate-pulse scale-105'
-                  : 'bg-danger/90 hover:bg-danger'
+              className={`w-20 h-20 rounded-full flex items-center justify-center text-white shadow-lg transition-transform ${
+                !isRecording && samples.length >= 5
+                  ? 'bg-bg-card opacity-40 cursor-not-allowed'
+                  : isRecording
+                  ? 'bg-danger animate-pulse scale-105 cursor-pointer'
+                  : 'bg-danger/90 hover:bg-danger cursor-pointer'
               }`}
               aria-label={isRecording ? 'Stop recording' : 'Start recording'}
             >
@@ -470,11 +487,11 @@ export default function AddSoundPage() {
               Back
             </Button>
             <Button
-              disabled={samples.length === 0}
+              disabled={samples.length !== 5}
               onClick={() => setStep(4)}
               icon={<ArrowRight className="w-4 h-4" />}
             >
-              Review Samples
+              Review Samples ({samples.length}/5)
             </Button>
           </div>
         </Card>

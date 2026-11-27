@@ -1,0 +1,24 @@
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.env
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*.egg-info/
+backend/.env
+backend/uploads/
+
+# Desktop Agent build artifacts (too large for GitHub/Vercel)
+desktop_agent/build/
+desktop_agent/dist/
+desktop_agent/*.spec
+desktop_agent/.env
+frontend/public/downloads/*.exe
+desktop_agent/custom_sound_profiles/
+Model/profiles/
+# Environment variables
+.env
+backend/.env
+**/.env

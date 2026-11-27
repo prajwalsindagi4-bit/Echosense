@@ -11,7 +11,9 @@ import {
   Settings,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useNotification } from '@/contexts/NotificationContext';
 import { soundsApi, detectionsApi } from '@/services/api';
+import { localAgent, type LocalAgentStatus } from '@/services/localAgent';
 import { Card, Badge, Button, EmptyState } from '@/components/ui';
 import type { SoundProfile, DetectionEvent } from '@/types';
 
@@ -24,10 +26,20 @@ function getGreeting() {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { notify } = useNotification();
   const fullName = user?.user_metadata?.full_name || 'User';
 
   const [sounds, setSounds] = useState<SoundProfile[]>([]);
   const [detections, setDetections] = useState<DetectionEvent[]>([]);
+  const [agentStatus, setAgentStatus] = useState<LocalAgentStatus | null>(null);
+  const [togglingMonitor, setTogglingMonitor] = useState(false);
+
+  const refreshAgentStatus = () => {
+    localAgent
+      .getStatus()
+      .then((s) => setAgentStatus(s))
+      .catch(() => setAgentStatus(null));
+  };
 
   useEffect(() => {
     soundsApi
@@ -43,7 +55,32 @@ export default function DashboardPage() {
         if (res?.data?.data) setDetections(res.data.data);
       })
       .catch(() => {});
+
+    refreshAgentStatus();
+    const timer = window.setInterval(refreshAgentStatus, 3000);
+    return () => window.clearInterval(timer);
   }, []);
+
+  const handleToggleMonitoring = async () => {
+    setTogglingMonitor(true);
+    try {
+      const next = agentStatus?.monitoring
+        ? await localAgent.stopMonitoring()
+        : await localAgent.startMonitoring();
+      setAgentStatus(next);
+      notify(
+        'success',
+        next.monitoring ? 'Monitoring started' : 'Monitoring stopped',
+        next.monitoring
+          ? 'EchoSense is now listening through your microphone.'
+          : 'Continuous monitoring stopped and volume restored.'
+      );
+    } catch (err: any) {
+      notify('error', 'Desktop Agent error', err?.message);
+    } finally {
+      setTogglingMonitor(false);
+    }
+  };
 
   const enabledCategories = sounds.filter((s) => s.sound_type === 'predefined' && s.is_enabled).length;
 
@@ -69,8 +106,12 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center gap-2.5">
                 <h2 className="text-base font-semibold text-text-primary">Desktop Agent</h2>
-                <Badge variant="danger" dot>
-                  Not Connected
+                <Badge variant={agentStatus ? (agentStatus.monitoring ? 'success' : 'info') : 'danger'} dot>
+                  {agentStatus
+                    ? agentStatus.monitoring
+                      ? 'Monitoring Active'
+                      : 'Connected'
+                    : 'Not Connected'}
                 </Badge>
               </div>
               <p className="text-xs text-text-secondary mt-0.5">
@@ -78,29 +119,52 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-          <Link to="/dashboard/agent">
-            <Button variant="secondary" size="sm">
-              Connect Agent
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            {agentStatus ? (
+              <Button
+                variant={agentStatus.monitoring ? 'danger' : 'primary'}
+                size="sm"
+                loading={togglingMonitor}
+                onClick={handleToggleMonitoring}
+              >
+                {agentStatus.monitoring ? 'Stop Monitoring' : 'Start Monitoring'}
+              </Button>
+            ) : (
+              <Link to="/dashboard/agent">
+                <Button variant="secondary" size="sm">
+                  Connect Agent
+                </Button>
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5">
           <div>
             <p className="text-xs text-text-muted">Connection Status</p>
-            <p className="text-sm font-medium text-text-primary mt-1">Disconnected</p>
+            <p className="text-sm font-medium text-text-primary mt-1">
+              {agentStatus ? 'Connected' : 'Disconnected'}
+            </p>
           </div>
           <div>
             <p className="text-xs text-text-muted">Monitoring</p>
-            <p className="text-sm font-medium text-text-secondary mt-1">Inactive</p>
+            <p className="text-sm font-medium text-text-secondary mt-1">
+              {agentStatus?.monitoring ? 'Active' : 'Inactive'}
+            </p>
           </div>
           <div>
             <p className="text-xs text-text-muted">Selected Microphone</p>
-            <p className="text-sm font-medium text-text-secondary mt-1">—</p>
+            <p className="text-sm font-medium text-text-secondary mt-1 truncate">
+              {agentStatus?.mic_name || '—'}
+            </p>
           </div>
           <div>
-            <p className="text-xs text-text-muted">Last Sync</p>
-            <p className="text-sm font-medium text-text-secondary mt-1">—</p>
+            <p className="text-xs text-text-muted">Enrolled Classifiers</p>
+            <p className="text-sm font-medium text-text-secondary mt-1">
+              {agentStatus?.custom_sounds?.length
+                ? agentStatus.custom_sounds.join(', ')
+                : '—'}
+            </p>
           </div>
         </div>
       </Card>
@@ -149,7 +213,9 @@ export default function DashboardPage() {
               <Cpu className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-text-primary">Offline</p>
+              <p className="text-2xl font-bold text-text-primary">
+                {agentStatus ? (agentStatus.monitoring ? 'Active' : 'Ready') : 'Offline'}
+              </p>
               <p className="text-xs text-text-secondary">Desktop Agent</p>
             </div>
           </div>
