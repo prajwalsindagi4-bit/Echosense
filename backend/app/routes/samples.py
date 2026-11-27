@@ -88,9 +88,10 @@ def upload_sample(sound_id):
         except json.JSONDecodeError:
             pass
 
-        # Store locally and attempt Supabase Storage upload (bucket: sound-samples)
+        # Store locally (use /tmp on read-only serverless platforms like Vercel) and upload to Supabase Storage
+        default_upload = '/tmp/uploads' if os.getenv('VERCEL') else 'uploads'
         upload_dir = os.path.join(
-            os.getenv('UPLOAD_FOLDER', 'uploads'),
+            os.getenv('UPLOAD_FOLDER', default_upload),
             g.user_id, sound_id
         )
         os.makedirs(upload_dir, exist_ok=True)
