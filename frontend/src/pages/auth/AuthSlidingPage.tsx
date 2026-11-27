@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AudioWaveform, CheckCircle, ArrowLeft } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotification } from '@/contexts/NotificationContext';
-import { supabase, isSupabaseConfigured } from '@/services/supabase';
 
 function getPasswordStrength(pw: string) {
   if (!pw) return { score: 0, label: '', color: 'bg-[#E5DDD8]' };
@@ -15,60 +14,6 @@ function getPasswordStrength(pw: string) {
   if (score <= 1) return { score: 1, label: 'Weak', color: 'bg-red-500' };
   if (score === 2) return { score: 2, label: 'Fair', color: 'bg-amber-500' };
   return { score: 3, label: 'Strong', color: 'bg-emerald-500' };
-}
-
-function SocialIconsRow({
-  onProviderClick,
-}: {
-  onProviderClick: (provider: 'google' | 'github' | 'facebook' | 'linkedin_oidc', label: string) => void;
-}) {
-  return (
-    <div className="flex items-center justify-center gap-2.5 my-4">
-      <button
-        type="button"
-        onClick={() => onProviderClick('google', 'Google')}
-        aria-label="Continue with Google"
-        className="w-10 h-10 rounded-lg border border-[#E2D9D3] bg-white hover:border-[#9B2E41]/50 hover:bg-[#FAF6F4] flex items-center justify-center text-[#211306] transition-colors cursor-pointer"
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        onClick={() => onProviderClick('facebook', 'Facebook')}
-        aria-label="Continue with Facebook"
-        className="w-10 h-10 rounded-lg border border-[#E2D9D3] bg-white hover:border-[#9B2E41]/50 hover:bg-[#FAF6F4] flex items-center justify-center text-[#211306] transition-colors cursor-pointer"
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        onClick={() => onProviderClick('github', 'GitHub')}
-        aria-label="Continue with GitHub"
-        className="w-10 h-10 rounded-lg border border-[#E2D9D3] bg-white hover:border-[#9B2E41]/50 hover:bg-[#FAF6F4] flex items-center justify-center text-[#211306] transition-colors cursor-pointer"
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2C6.475 2 2 6.475 2 12a9.994 9.994 0 0 0 6.838 9.488c.5.087.687-.213.687-.476 0-.237-.013-1.024-.013-1.862-2.512.463-3.162-.612-3.362-1.175-.113-.288-.6-1.175-1.025-1.413-.35-.187-.85-.65-.013-.662.788-.013 1.35.725 1.538 1.025.9 1.512 2.338 1.087 2.912.825.088-.65.35-1.087.638-1.337-2.225-.25-4.55-1.113-4.55-4.938 0-1.088.387-1.987 1.025-2.688-.1-.25-.45-1.275.1-2.65 0 0 .837-.262 2.75 1.026a9.28 9.28 0 0 1 2.5-.338c.85 0 1.7.112 2.5.337 1.912-1.3 2.75-1.024 2.75-1.024.55 1.375.2 2.4.1 2.65.637.7 1.025 1.587 1.025 2.687 0 3.838-2.337 4.688-4.562 4.938.362.312.675.912.675 1.85 0 1.337-.013 2.412-.013 2.75 0 .262.188.574.688.474A10.016 10.016 0 0 0 22 12c0-5.525-4.475-10-10-10Z" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        onClick={() => onProviderClick('linkedin_oidc', 'LinkedIn')}
-        aria-label="Continue with LinkedIn"
-        className="w-10 h-10 rounded-lg border border-[#E2D9D3] bg-white hover:border-[#9B2E41]/50 hover:bg-[#FAF6F4] flex items-center justify-center text-[#211306] transition-colors cursor-pointer"
-      >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002ZM7 8.48H3V21h4V8.48Zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68Z" />
-        </svg>
-      </button>
-    </div>
-  );
 }
 
 export default function AuthSlidingPage() {
@@ -113,27 +58,6 @@ export default function AuthSlidingPage() {
     setLoginError('');
     setRegErrors({});
     navigate(toSignUp ? '/register' : '/login', { replace: true });
-  };
-
-  const handleOAuth = async (
-    provider: 'google' | 'github' | 'facebook' | 'linkedin_oidc',
-    label: string
-  ) => {
-    if (!isSupabaseConfigured) {
-      notify(
-        'info',
-        `${label} sign in unavailable`,
-        'Configure Supabase credentials and enable OAuth providers to use social login.'
-      );
-      return;
-    }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/dashboard` },
-    });
-    if (error) {
-      notify('error', `${label} login failed`, error.message);
-    }
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -209,21 +133,6 @@ export default function AuthSlidingPage() {
         }}
       />
 
-      {/* Minimal Top Back Link */}
-      <div className="relative z-10 w-full max-w-[860px] flex items-center justify-between mb-5 px-1">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#BEA18E] hover:text-[#E3CBBF] transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Back to EchoSense
-        </Link>
-        <div className="inline-flex items-center gap-2 text-xs tracking-[0.24em] uppercase text-[#E3CBBF]/80">
-          <AudioWaveform className="w-4 h-4 text-[#9B2E41]" />
-          EchoSense
-        </div>
-      </div>
-
       {/* ══════ DESKTOP DUAL-PANEL SLIDING CARD (matches login/frame_001..029 aesthetic) ══════ */}
       <div className="relative z-10 hidden md:block w-full max-w-[860px] h-[560px] bg-white rounded-[30px] shadow-[0_28px_80px_rgba(0,0,0,0.65)] overflow-hidden">
         {/* 1. Sign In Form Container (Left Half -> Slides Out When Sign Up Active) */}
@@ -234,11 +143,9 @@ export default function AuthSlidingPage() {
               : 'translate-x-0 opacity-100 pointer-events-auto z-20'
           }`}
         >
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#211306]">Sign In</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#211306] mb-2">Sign In</h1>
 
-          <SocialIconsRow onProviderClick={handleOAuth} />
-
-          <p className="text-xs text-[#6B5B53] mb-4">Sign in With Email &amp; Password</p>
+          <p className="text-xs text-[#6B5B53] mb-5">Sign in With Email &amp; Password</p>
 
           <form onSubmit={handleLoginSubmit} className="w-full space-y-3">
             <input
@@ -319,13 +226,11 @@ export default function AuthSlidingPage() {
             </div>
           ) : (
             <>
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#211306]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#211306] mb-2">
                 Create Account
               </h1>
 
-              <SocialIconsRow onProviderClick={handleOAuth} />
-
-              <p className="text-xs text-[#6B5B53] mb-3">Register with E-mail</p>
+              <p className="text-xs text-[#6B5B53] mb-4">Register with E-mail</p>
 
               <form onSubmit={handleRegisterSubmit} className="w-full space-y-2.5">
                 <div>
@@ -516,8 +421,7 @@ export default function AuthSlidingPage() {
         <div className="p-6">
           {!isSignUp ? (
             <form onSubmit={handleLoginSubmit} className="space-y-3.5">
-              <h1 className="text-2xl font-extrabold text-[#211306] text-center">Sign In</h1>
-              <SocialIconsRow onProviderClick={handleOAuth} />
+              <h1 className="text-2xl font-extrabold text-[#211306] text-center mb-2">Sign In</h1>
               <input
                 type="email"
                 placeholder="Enter E-mail"
@@ -572,10 +476,9 @@ export default function AuthSlidingPage() {
             </div>
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-3">
-              <h1 className="text-2xl font-extrabold text-[#211306] text-center">
+              <h1 className="text-2xl font-extrabold text-[#211306] text-center mb-2">
                 Create Account
               </h1>
-              <SocialIconsRow onProviderClick={handleOAuth} />
               <input
                 type="text"
                 placeholder="Name"
