@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Pencil, Trash2, Mic, Zap } from 'lucide-react';
+import { ArrowLeft, Pencil, Trash2, Mic } from 'lucide-react';
 import { soundsApi, samplesApi } from '@/services/api';
 import { useNotification } from '@/contexts/NotificationContext';
 import {
@@ -246,24 +246,6 @@ export default function SoundDetailsPage() {
         <p className="text-xs text-text-muted">
           The ML processing service will update this section when available.
         </p>
-      </Card>
-
-      {/* Actions */}
-      <Card className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Zap className="w-5 h-5 text-accent-primary" />
-          <div>
-            <p className="text-sm font-semibold">Configured Actions</p>
-            <p className="text-xs text-text-secondary">
-              Manage what happens when this sound is detected.
-            </p>
-          </div>
-        </div>
-        <Link to="/dashboard/actions">
-          <Button variant="secondary" size="sm">
-            Configure Action
-          </Button>
-        </Link>
       </Card>
 
       <ConfirmDialog

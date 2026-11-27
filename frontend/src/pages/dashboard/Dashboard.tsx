@@ -83,12 +83,15 @@ export default function DashboardPage() {
         <div className="relative rounded-2xl overflow-hidden glass-surface">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[300px] sm:min-h-[340px]">
             {/* Left Side: Bespoke 3D Acoustic Artwork */}
-            <div className="lg:col-span-6 relative h-56 sm:h-72 lg:h-[360px] overflow-hidden">
+            <div className="lg:col-span-6 relative h-56 sm:h-72 lg:h-[360px] overflow-hidden group">
               <img
                 src="/dashboard-hero.jpg"
                 alt="EchoSense 3D acoustic headphones and soundwaves"
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
               />
+              {/* Subtle inner vignette + depth around hero artwork */}
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#0D0507]/70 via-transparent to-[#C81D3B]/10 pointer-events-none" />
+              <div className="absolute inset-0 shadow-[inset_0_0_50px_rgba(13,5,7,0.75)] pointer-events-none" />
               {/* Seamless blend from artwork into frosted right panel */}
               <div className="hidden lg:block absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-[#18070C] via-[#18070C]/65 to-transparent pointer-events-none" />
               <div className="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#18070C] to-transparent pointer-events-none" />

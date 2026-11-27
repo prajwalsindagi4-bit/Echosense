@@ -42,6 +42,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+::selection {
+  background-color: rgba(200, 29, 59, 0.42);
+  color: #FFFFFF;
+}
+
+::-moz-selection {
+  background-color: rgba(200, 29, 59, 0.42);
+  color: #FFFFFF;
+}
+
 button, a, input, select, textarea {
   transition: all 0.15s ease;
 }

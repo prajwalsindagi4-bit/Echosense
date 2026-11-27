@@ -36,9 +36,10 @@ export function Input({
         )}
         <input
           type={inputType}
-          className={`w-full bg-bg-card border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary
+          className={`w-full bg-white/[0.04] backdrop-blur-md border border-white/12 rounded-lg px-4 py-2.5 text-sm text-text-primary
+            shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]
             placeholder:text-text-muted
-            focus:outline-none focus:ring-2 focus:ring-accent-primary/40 focus:border-accent-primary
+            focus:outline-none focus:bg-white/[0.07] focus:ring-2 focus:ring-accent-primary/35 focus:border-accent-secondary/60
             transition-all duration-150
             ${icon ? 'pl-10' : ''}
             ${isPassword ? 'pr-10' : ''}
