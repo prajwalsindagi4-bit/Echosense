@@ -1,17 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Shield, Bell, Volume2, Lock } from 'lucide-react';
+import { User, Shield, Lock } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotification } from '@/contexts/NotificationContext';
-import { Card, Button, Input, Badge, ConfirmDialog } from '@/components/ui';
+import { Card, Button, Input, ConfirmDialog } from '@/components/ui';
 
-type TabId = 'account' | 'privacy' | 'notifications' | 'audio' | 'security';
+type TabId = 'account' | 'privacy' | 'security';
 
 const tabs: { id: TabId; label: string; icon: any }[] = [
   { id: 'account', label: 'Account', icon: User },
   { id: 'privacy', label: 'Privacy', icon: Shield },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'audio', label: 'Audio', icon: Volume2 },
   { id: 'security', label: 'Security', icon: Lock },
 ];
 
@@ -30,16 +28,6 @@ export default function SettingsPage() {
   const [deleteSoundsOpen, setDeleteSoundsOpen] = useState(false);
   const [deleteHistoryOpen, setDeleteHistoryOpen] = useState(false);
 
-  // Notifications state
-  const [desktopNotifs, setDesktopNotifs] = useState(true);
-  const [detectionAlerts, setDetectionAlerts] = useState(true);
-  const [notifSound, setNotifSound] = useState(true);
-
-  // Audio state
-  const [monitoringMode, setMonitoringMode] = useState('Continuous');
-  const [defaultVolume, setDefaultVolume] = useState(20);
-  const [duckDuration, setDuckDuration] = useState(5);
-
   // Security state
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
 
@@ -55,7 +43,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-text-primary">Settings</h1>
         <p className="text-sm text-text-secondary mt-1">
-          Manage your account, privacy, notification, and audio preferences.
+          Manage your account, privacy, and security preferences.
         </p>
       </div>
 
@@ -170,100 +158,6 @@ export default function SettingsPage() {
             </div>
           </Card>
         </div>
-      )}
-
-      {/* Notifications */}
-      {activeTab === 'notifications' && (
-        <Card className="space-y-4 max-w-2xl">
-          <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm">Desktop notifications for detected sounds</span>
-            <input
-              type="checkbox"
-              checked={desktopNotifs}
-              onChange={(e) => setDesktopNotifs(e.target.checked)}
-              className="accent-accent-primary w-4 h-4"
-            />
-          </label>
-          <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm">Show detection alerts in dashboard</span>
-            <input
-              type="checkbox"
-              checked={detectionAlerts}
-              onChange={(e) => setDetectionAlerts(e.target.checked)}
-              className="accent-accent-primary w-4 h-4"
-            />
-          </label>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-text-secondary">Email notifications</span>
-              <Badge variant="muted">Coming Soon</Badge>
-            </div>
-            <input type="checkbox" disabled className="w-4 h-4 opacity-40" />
-          </div>
-          <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm">Play sound when notifications appear</span>
-            <input
-              type="checkbox"
-              checked={notifSound}
-              onChange={(e) => setNotifSound(e.target.checked)}
-              className="accent-accent-primary w-4 h-4"
-            />
-          </label>
-        </Card>
-      )}
-
-      {/* Audio */}
-      {activeTab === 'audio' && (
-        <Card className="space-y-5 max-w-2xl">
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-text-secondary">
-              Preferred Microphone
-            </label>
-            <select className="w-full bg-bg-elevated border border-border rounded-lg px-3 py-2 text-sm text-text-primary">
-              <option>No microphones available — connect desktop agent</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-text-secondary">
-              Monitoring Mode
-            </label>
-            <select
-              value={monitoringMode}
-              onChange={(e) => setMonitoringMode(e.target.value)}
-              className="w-full bg-bg-elevated border border-border rounded-lg px-3 py-2 text-sm text-text-primary"
-            >
-              <option value="Continuous">Continuous</option>
-              <option value="Scheduled">Scheduled</option>
-              <option value="Manual">Manual</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-text-secondary">
-              Default Volume Reduction: {defaultVolume}%
-            </label>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={defaultVolume}
-              onChange={(e) => setDefaultVolume(Number(e.target.value))}
-              className="w-full accent-accent-primary"
-            />
-          </div>
-
-          <Input
-            label="Audio Ducking Duration (seconds)"
-            type="number"
-            min={1}
-            max={60}
-            value={duckDuration}
-            onChange={(e) => setDuckDuration(Number(e.target.value))}
-          />
-
-          <Button onClick={() => notify('success', 'Audio settings saved')}>Save Preferences</Button>
-        </Card>
       )}
 
       {/* Security */}
