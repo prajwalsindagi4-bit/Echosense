@@ -198,6 +198,8 @@ export function ScrollShowcase({ onColorProgressChange }: ScrollShowcaseProps) {
         {/* Dark Maroon Vignette for Contrast */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#1A0408]/65 via-transparent to-[#2D060D]/55 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0D0507]/60 via-transparent to-[#0D0507]/35 pointer-events-none" />
+        {/* Seamless bottom fade to solid #0D0507 so there is no hard horizontal seam into the next section */}
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0D0507] via-[#0D0507]/70 to-transparent pointer-events-none" />
 
         {/* Plain Text Scroll Prompt */}
         <div

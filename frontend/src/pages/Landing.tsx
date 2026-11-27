@@ -16,16 +16,19 @@ function easeOutCubic(t: number) {
 const TEAM_MEMBERS = [
   {
     name: 'Kanika',
+    email: 'eng23cs0573@dsu.edu.in',
     statement:
       'Focused on crafting human-centered sound experiences that stay calm, clear, and respectful of personal privacy.',
   },
   {
     name: 'Hardik',
+    email: 'eng23cs0074@dsu.edu.in',
     statement:
       'Focused on building responsive, dependable audio intelligence that keeps important moments effortlessly noticeable.',
   },
   {
     name: 'Prajwal',
+    email: 'prajwalsindagi4@gmail.com',
     statement:
       'Focused on uniting clean architecture and intuitive design so EchoSense works quietly in the background.',
   },
@@ -148,22 +151,34 @@ export default function LandingPage() {
 
           {/* Right Unboxed Far-Spaced Team List (Zero boxes, open editorial typography) */}
           <div className="lg:col-span-7 divide-y divide-[#BEA18E]/15">
-            {TEAM_MEMBERS.map((member, index) => (
+            {TEAM_MEMBERS.map((member) => (
               <div
                 key={member.name}
                 className="py-12 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-12 gap-6 sm:gap-10 items-baseline"
               >
-                <div className="sm:col-span-5 flex items-baseline gap-5">
-                  <span className="text-xs font-mono tracking-[0.25em] text-[#9B2E41]">
-                    0{index + 1}
-                  </span>
+                <div className="sm:col-span-5 flex items-center gap-4">
+                  <span
+                    className="w-2 h-2 rounded-full bg-[#9B2E41] shrink-0"
+                    aria-hidden="true"
+                  />
                   <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#E3CBBF]">
                     {member.name}
                   </h3>
                 </div>
-                <p className="sm:col-span-7 text-base sm:text-lg text-[#BEA18E] leading-relaxed">
-                  {member.statement}
-                </p>
+                <div className="sm:col-span-7 space-y-3">
+                  <p className="text-base sm:text-lg text-[#BEA18E] leading-relaxed">
+                    {member.statement}
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#BEA18E]/80">
+                    Get in touch{' '}
+                    <a
+                      href={`mailto:${member.email}`}
+                      className="text-[#E3CBBF] hover:text-[#D4AF37] underline decoration-[#9B2E41]/60 underline-offset-4 transition-colors"
+                    >
+                      {member.email}
+                    </a>
+                  </p>
+                </div>
               </div>
             ))}
           </div>
