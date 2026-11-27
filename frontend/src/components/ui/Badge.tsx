@@ -10,13 +10,13 @@ interface BadgeProps {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  default: 'bg-bg-elevated text-text-secondary border-border',
-  success: 'bg-success/10 text-success border-success/20',
-  warning: 'bg-warning/10 text-warning border-warning/20',
-  danger: 'bg-danger/10 text-danger border-danger/20',
-  info: 'bg-accent-secondary/10 text-accent-secondary border-accent-secondary/20',
-  primary: 'bg-accent-primary/10 text-accent-primary border-accent-primary/20',
-  muted: 'bg-bg-elevated text-text-muted border-border',
+  default: 'bg-white/[0.05] text-text-secondary border-white/10',
+  success: 'bg-accent-primary/15 text-accent-primary border-accent-primary/35',
+  warning: 'bg-accent-primary/12 text-accent-primary border-accent-primary/25',
+  danger: 'bg-white/[0.04] text-text-muted border-white/10',
+  info: 'bg-accent-primary/15 text-accent-primary border-accent-primary/35',
+  primary: 'bg-accent-primary/15 text-accent-primary border-accent-primary/35',
+  muted: 'bg-white/[0.04] text-text-muted border-white/10',
 };
 
 export function Badge({ children, variant = 'default', dot = false, className = '' }: BadgeProps) {

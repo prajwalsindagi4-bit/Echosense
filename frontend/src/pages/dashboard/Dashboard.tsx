@@ -111,7 +111,7 @@ export default function DashboardPage() {
                     : 'Agent Disconnected'}
                 </Badge>
                 {agentStatus?.mic_name && (
-                  <span className="text-xs text-text-muted">• {agentStatus.mic_name}</span>
+                  <span className="text-xs text-text-muted">{agentStatus.mic_name}</span>
                 )}
               </div>
 
@@ -149,28 +149,28 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Floating 3-Column Feature Cards (matching reference layout) */}
-        <div className="relative z-10 -mt-8 sm:-mt-10 px-3 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Floating 3-Column Feature Cards (Two-Tone Frosted Glass) */}
+        <div className="relative z-10 -mt-8 sm:-mt-10 px-3 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Feature 1: Sound Profiles */}
           <Link to="/dashboard/sounds" className="block group">
             <Card
               hover
               className="h-full bg-bg-card/95 backdrop-blur border-border shadow-[0_14px_34px_rgba(0,0,0,0.4)] p-6 space-y-3"
             >
-              <div className="w-11 h-11 rounded-xl bg-accent-secondary/10 border border-accent-secondary/25 text-accent-secondary flex items-center justify-center">
+              <div className="w-11 h-11 rounded-xl bg-accent-primary/15 border border-accent-primary/30 text-accent-primary flex items-center justify-center">
                 <Library className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-text-primary group-hover:text-accent-secondary transition-colors">
+                <h3 className="text-base font-bold text-text-primary group-hover:text-accent-primary transition-colors">
                   {sounds.length} Registered {sounds.length === 1 ? 'Sound' : 'Sounds'}
                 </h3>
                 <p className="text-xs sm:text-sm text-text-secondary mt-1 leading-relaxed">
                   {agentStatus?.custom_sounds?.length
                     ? `Enrolled classifiers: ${agentStatus.custom_sounds.join(', ')}.`
-                    : 'Enroll custom sounds or enable predefined alerts.'}
+                    : 'Enroll custom sounds to personalize acoustic alerts.'}
                 </p>
               </div>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-medium text-accent-secondary">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-medium text-accent-primary">
                 Manage Sound Library
                 <ArrowRight className="w-3.5 h-3.5" />
               </div>
@@ -183,7 +183,7 @@ export default function DashboardPage() {
               hover
               className="h-full bg-bg-card/95 backdrop-blur border-border shadow-[0_14px_34px_rgba(0,0,0,0.4)] p-6 space-y-3"
             >
-              <div className="w-11 h-11 rounded-xl bg-accent-primary/10 border border-accent-primary/25 text-accent-primary flex items-center justify-center">
+              <div className="w-11 h-11 rounded-xl bg-accent-primary/15 border border-accent-primary/30 text-accent-primary flex items-center justify-center">
                 <Monitor className="w-5 h-5" />
               </div>
               <div>
@@ -209,18 +209,18 @@ export default function DashboardPage() {
               hover
               className="h-full bg-bg-card/95 backdrop-blur border-border shadow-[0_14px_34px_rgba(0,0,0,0.4)] p-6 space-y-3"
             >
-              <div className="w-11 h-11 rounded-xl bg-success/10 border border-success/25 text-success flex items-center justify-center">
+              <div className="w-11 h-11 rounded-xl bg-accent-primary/15 border border-accent-primary/30 text-accent-primary flex items-center justify-center">
                 <PlusCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-text-primary group-hover:text-success transition-colors">
+                <h3 className="text-base font-bold text-text-primary group-hover:text-accent-primary transition-colors">
                   Enroll New Sound
                 </h3>
                 <p className="text-xs sm:text-sm text-text-secondary mt-1 leading-relaxed">
                   Record 5 short samples to train a personalized classifier on your device.
                 </p>
               </div>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-medium text-success">
+              <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-medium text-accent-primary">
                 Add New Sound
                 <ArrowRight className="w-3.5 h-3.5" />
               </div>
@@ -252,7 +252,7 @@ export default function DashboardPage() {
             />
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {sounds.slice(0, 6).map((sound) => (
               <Link key={sound.id} to={`/dashboard/sounds/${sound.id}`}>
                 <Card hover>

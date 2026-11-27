@@ -49,18 +49,18 @@ export default function DashboardLayout() {
 
   return (
     <div className="relative min-h-screen bg-bg-primary text-text-primary flex flex-col overflow-x-clip">
-      {/* Ambient Atmospheric Backdrop Orbs for Realistic Glass Refraction */}
+      {/* Ambient Atmospheric Backdrop Orbs for Realistic Two-Tone Glass Refraction */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
         <div
           className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] opacity-80"
           style={{
-            background: 'radial-gradient(circle, rgba(200, 29, 59, 0.24) 0%, transparent 68%)',
+            background: 'radial-gradient(circle, rgba(200, 29, 59, 0.25) 0%, transparent 68%)',
           }}
         />
         <div
           className="absolute top-12 right-[-6%] w-[460px] h-[460px] rounded-full blur-[130px] opacity-75"
           style={{
-            background: 'radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, transparent 68%)',
+            background: 'radial-gradient(circle, rgba(168, 21, 48, 0.18) 0%, transparent 68%)',
           }}
         />
         <div
@@ -73,7 +73,7 @@ export default function DashboardLayout() {
 
       {/* Top Horizontal Frosted Glass Navigation Bar */}
       <header className="sticky top-0 z-30 h-16 glass-nav">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div className="w-full h-full px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
           {/* Left: Brand Logo */}
           <div className="flex items-center gap-3">
             <button
@@ -190,7 +190,7 @@ export default function DashboardLayout() {
 
       {/* Main Content */}
       <main className="relative z-10 flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="w-full px-5 sm:px-8 lg:px-12 py-6 sm:py-8">
           <Outlet />
         </div>
       </main>
