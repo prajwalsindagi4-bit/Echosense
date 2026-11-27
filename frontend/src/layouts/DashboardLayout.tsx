@@ -47,92 +47,70 @@ export default function DashboardLayout() {
     navigate('/');
   };
 
-  const sidebarContent = (
-    <div className="flex flex-col h-full bg-bg-sidebar border-r border-border">
-      <div className="flex items-center justify-between px-5 h-16 border-b border-border">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-accent-primary/15 border border-accent-primary/30 flex items-center justify-center text-accent-primary">
-            <AudioWaveform className="w-5 h-5" />
-          </div>
-          <span className="font-bold text-lg text-text-primary tracking-tight">EchoSense</span>
-        </div>
-        <button
-          onClick={() => setMobileOpen(false)}
-          className="lg:hidden text-text-muted hover:text-text-primary p-1 rounded-lg"
-          aria-label="Close navigation"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-accent-primary/10 text-accent-primary border-l-2 border-accent-primary'
-                    : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
-                }`
-              }
-            >
-              <Icon className="w-5 h-5 shrink-0" />
-              <span>{item.label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
-
-      <div className="p-3 border-t border-border">
-        <div className="flex items-center gap-3 px-2 py-2 rounded-lg">
-          <div className="w-9 h-9 rounded-full bg-accent-primary flex items-center justify-center text-white text-sm font-semibold shrink-0">
-            {initials || 'ES'}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-text-primary truncate">{fullName}</p>
-            <p className="text-xs text-text-muted truncate">{email}</p>
-          </div>
-          <button
-            onClick={() => setLogoutOpen(true)}
-            className="p-2 rounded-lg text-text-muted hover:text-danger hover:bg-danger/10 transition-colors"
-            title="Sign out"
-            aria-label="Sign out"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block fixed inset-y-0 left-0 w-64 z-30">
-        {sidebarContent}
-      </aside>
+    <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col">
+      {/* Top Horizontal Navigation Bar */}
+      <header className="sticky top-0 z-30 h-16 bg-bg-sidebar/95 backdrop-blur-md border-b border-border">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          {/* Left: Brand Logo */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 -ml-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-hover"
+              aria-label="Open navigation"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <NavLink to="/dashboard" className="flex items-center gap-2.5 shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-accent-primary/15 border border-accent-primary/30 flex items-center justify-center text-accent-primary">
+                <AudioWaveform className="w-5 h-5" />
+              </div>
+              <span className="font-bold text-lg text-text-primary tracking-tight">EchoSense</span>
+            </NavLink>
+          </div>
 
-      {/* Mobile Top Bar */}
-      <header className="lg:hidden fixed top-0 inset-x-0 h-14 bg-bg-sidebar/95 backdrop-blur border-b border-border z-30 flex items-center justify-between px-4">
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-bg-hover"
-          aria-label="Open navigation"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-        <div className="flex items-center gap-2">
-          <AudioWaveform className="w-5 h-5 text-accent-primary" />
-          <span className="font-bold text-base">EchoSense</span>
-        </div>
-        <div className="w-8 h-8 rounded-full bg-accent-primary flex items-center justify-center text-white text-xs font-semibold">
-          {initials || 'ES'}
+          {/* Center: Horizontal Tab Navigation with Active Bottom Underline */}
+          <nav className="hidden lg:flex items-center h-full gap-1 overflow-x-auto">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `relative h-full px-3.5 flex items-center text-sm font-medium whitespace-nowrap transition-colors ${
+                    isActive
+                      ? 'text-accent-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-accent-primary after:rounded-full'
+                      : 'text-text-secondary hover:text-text-primary'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Right: User Profile & Sign Out */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden sm:flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-accent-primary flex items-center justify-center text-white text-xs font-semibold">
+                {initials || 'ES'}
+              </div>
+              <div className="hidden xl:block text-left leading-tight">
+                <p className="text-xs font-semibold text-text-primary truncate max-w-[120px]">
+                  {fullName}
+                </p>
+                <p className="text-[11px] text-text-muted truncate max-w-[140px]">{email}</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setLogoutOpen(true)}
+              className="p-2 rounded-lg text-text-muted hover:text-danger hover:bg-danger/10 transition-colors"
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -143,13 +121,54 @@ export default function DashboardLayout() {
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative w-64 max-w-[80vw] h-full z-50">{sidebarContent}</div>
+          <div className="relative w-64 max-w-[80vw] h-full z-50 bg-bg-sidebar border-r border-border flex flex-col">
+            <div className="flex items-center justify-between px-5 h-16 border-b border-border">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-accent-primary/15 border border-accent-primary/30 flex items-center justify-center text-accent-primary">
+                  <AudioWaveform className="w-5 h-5" />
+                </div>
+                <span className="font-bold text-lg text-text-primary tracking-tight">
+                  EchoSense
+                </span>
+              </div>
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="text-text-muted hover:text-text-primary p-1 rounded-lg"
+                aria-label="Close navigation"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-accent-primary/10 text-accent-primary border-l-2 border-accent-primary'
+                          : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
+                      }`
+                    }
+                  >
+                    <Icon className="w-5 h-5 shrink-0" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="lg:ml-64 pt-14 lg:pt-0 min-h-screen">
-        <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+      <main className="flex-1">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <Outlet />
         </div>
       </main>
