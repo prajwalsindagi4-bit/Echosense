@@ -154,31 +154,32 @@ export default function LandingPage() {
             {TEAM_MEMBERS.map((member) => (
               <div
                 key={member.name}
-                className="py-12 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-12 gap-6 sm:gap-10 items-baseline"
+                className="py-12 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-12 gap-6 sm:gap-10 items-start"
               >
-                <div className="sm:col-span-5 flex items-center gap-4">
-                  <span
-                    className="w-2 h-2 rounded-full bg-[#9B2E41] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#E3CBBF]">
-                    {member.name}
-                  </h3>
-                </div>
-                <div className="sm:col-span-7 space-y-3">
-                  <p className="text-base sm:text-lg text-[#BEA18E] leading-relaxed">
-                    {member.statement}
-                  </p>
-                  <p className="text-xs sm:text-sm text-[#BEA18E]/80">
-                    Get in touch{' '}
+                <div className="sm:col-span-5 space-y-3">
+                  <div className="flex items-center gap-4">
+                    <span
+                      className="w-2 h-2 rounded-full bg-[#9B2E41] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#E3CBBF]">
+                      {member.name}
+                    </h3>
+                  </div>
+                  <div className="pl-6">
                     <a
                       href={`mailto:${member.email}`}
-                      className="text-[#E3CBBF] hover:text-[#D4AF37] underline decoration-[#9B2E41]/60 underline-offset-4 transition-colors"
+                      title={member.email}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#BEA18E]/25 bg-[#E3CBBF]/5 text-xs font-medium text-[#E3CBBF] hover:border-[#D4AF37]/60 hover:text-[#D4AF37] transition-colors"
                     >
-                      {member.email}
+                      Get in touch
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
-                  </p>
+                  </div>
                 </div>
+                <p className="sm:col-span-7 text-base sm:text-lg text-[#BEA18E] leading-relaxed">
+                  {member.statement}
+                </p>
               </div>
             ))}
           </div>
