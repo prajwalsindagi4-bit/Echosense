@@ -80,7 +80,7 @@ export default function DashboardPage() {
     <div className="space-y-10">
       {/* ══════ HERO SPLIT BANNER + OVERLAPPING 3-FEATURE CARDS ══════ */}
       <div>
-        <div className="relative rounded-2xl overflow-hidden border border-border bg-bg-sidebar shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <div className="relative rounded-2xl overflow-hidden glass-surface">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[300px] sm:min-h-[340px]">
             {/* Left Side: Bespoke 3D Acoustic Artwork */}
             <div className="lg:col-span-6 relative h-56 sm:h-72 lg:h-[360px] overflow-hidden">
@@ -89,9 +89,9 @@ export default function DashboardPage() {
                 alt="EchoSense 3D acoustic headphones and soundwaves"
                 className="w-full h-full object-cover object-center"
               />
-              {/* Seamless blend from artwork into right panel */}
-              <div className="hidden lg:block absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-bg-sidebar via-bg-sidebar/70 to-transparent pointer-events-none" />
-              <div className="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg-sidebar to-transparent pointer-events-none" />
+              {/* Seamless blend from artwork into frosted right panel */}
+              <div className="hidden lg:block absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-[#18070C] via-[#18070C]/65 to-transparent pointer-events-none" />
+              <div className="lg:hidden absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#18070C] to-transparent pointer-events-none" />
             </div>
 
             {/* Right Side: Welcome & Live Agent Controls */}

@@ -149,8 +149,12 @@ export default function DesktopAgentPage() {
               </Button>
             )}
               <a
-                href={import.meta.env.VITE_AGENT_DOWNLOAD_URL || '/downloads/EchoSenseSetup.exe'}
-                download="EchoSenseSetup.exe"
+                href={
+                  import.meta.env.VITE_AGENT_DOWNLOAD_URL ||
+                  'https://github.com/prajwalsindagi4-bit/Echosense/releases/latest/download/EchoSenseSetup.exe'
+                }
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 <Button variant={agentStatus ? 'secondary' : 'primary'} icon={<Download className="w-4 h-4" />}>
                   Download Windows Installer

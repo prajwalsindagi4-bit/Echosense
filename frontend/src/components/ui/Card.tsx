@@ -18,8 +18,8 @@ export function Card({ children, className = '', hover = false, onClick, glow }:
   return (
     <div
       onClick={onClick}
-      className={`bg-bg-card border border-border rounded-xl p-5
-        ${hover ? 'hover:border-border-hover hover:bg-bg-elevated cursor-pointer transition-all duration-200' : ''}
+      className={`glass-surface rounded-2xl p-5
+        ${hover ? 'glass-surface-hover cursor-pointer' : ''}
         ${glow ? glowClasses[glow] : ''}
         ${onClick ? 'cursor-pointer' : ''}
         ${className}`}

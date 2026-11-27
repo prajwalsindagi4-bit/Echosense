@@ -77,3 +77,53 @@ button, a, input, select, textarea {
 .glow-success {
   box-shadow: 0 0 24px rgba(74, 222, 128, 0.15);
 }
+
+/* Realistic Frosted Glassmorphism (Wine Crimson & Warm Gold) */
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(46, 16, 26, 0.56) 0%,
+    rgba(24, 8, 13, 0.46) 55%,
+    rgba(16, 5, 9, 0.58) 100%
+  );
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 0 rgba(212, 175, 55, 0.08),
+    0 20px 48px -12px rgba(0, 0, 0, 0.65);
+}
+
+.glass-surface-hover {
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.glass-surface-hover:hover {
+  background: linear-gradient(
+    145deg,
+    rgba(60, 20, 33, 0.66) 0%,
+    rgba(30, 10, 17, 0.54) 55%,
+    rgba(22, 7, 12, 0.66) 100%
+  );
+  border-color: rgba(212, 175, 55, 0.42);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 24px rgba(200, 29, 59, 0.08),
+    0 24px 56px -12px rgba(0, 0, 0, 0.75);
+}
+
+.glass-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 8, 13, 0.72) 0%,
+    rgba(18, 6, 10, 0.6) 100%
+  );
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 -1px 0 0 rgba(212, 175, 55, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+}
