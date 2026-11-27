@@ -19,8 +19,13 @@ export default function SettingsPage() {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<TabId>('account');
-  const [fullName, setFullName] = useState(user?.user_metadata?.full_name || '');
   const email = user?.email || '';
+  const metaName = (user?.user_metadata?.full_name || '').trim();
+  const [fullName, setFullName] = useState(
+    metaName && metaName.toLowerCase() !== 'admin'
+      ? metaName
+      : email.split('@')[0] || ''
+  );
 
   // Privacy state
   const [cloudBackup, setCloudBackup] = useState(false);

@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   AudioWaveform,
   Monitor,
   Plus,
   Library,
-  Zap,
   ArrowRight,
+  PlusCircle,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotification } from '@/contexts/NotificationContext';
-import { soundsApi, detectionsApi } from '@/services/api';
+import { soundsApi } from '@/services/api';
 import { localAgent, type LocalAgentStatus } from '@/services/localAgent';
 import { Card, Badge, Button, EmptyState } from '@/components/ui';
-import type { SoundProfile, DetectionEvent } from '@/types';
+import type { SoundProfile } from '@/types';
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -26,10 +25,13 @@ function getGreeting() {
 export default function DashboardPage() {
   const { user } = useAuth();
   const { notify } = useNotification();
-  const fullName = user?.user_metadata?.full_name || 'User';
+  const metaName = (user?.user_metadata?.full_name || '').trim();
+  const fullName =
+    metaName && metaName.toLowerCase() !== 'admin'
+      ? metaName
+      : user?.email?.split('@')[0] || 'User';
 
   const [sounds, setSounds] = useState<SoundProfile[]>([]);
-  const [detections, setDetections] = useState<DetectionEvent[]>([]);
   const [agentStatus, setAgentStatus] = useState<LocalAgentStatus | null>(null);
   const [togglingMonitor, setTogglingMonitor] = useState(false);
 
@@ -45,13 +47,6 @@ export default function DashboardPage() {
       .list()
       .then((res) => {
         if (res?.data?.data) setSounds(res.data.data);
-      })
-      .catch(() => {});
-
-    detectionsApi
-      .list({ per_page: '5' })
-      .then((res) => {
-        if (res?.data?.data) setDetections(res.data.data);
       })
       .catch(() => {});
 
@@ -80,10 +75,6 @@ export default function DashboardPage() {
       setTogglingMonitor(false);
     }
   };
-
-  const enabledCategories = sounds.filter(
-    (s) => s.sound_type === 'predefined' && s.is_enabled
-  ).length;
 
   return (
     <div className="space-y-10">
@@ -209,25 +200,25 @@ export default function DashboardPage() {
             </Card>
           </Link>
 
-          {/* Feature 3: Detections & Smart Actions */}
-          <Link to="/dashboard/history" className="block group">
+          {/* Feature 3: Enroll New Sound */}
+          <Link to="/dashboard/add-sound" className="block group">
             <Card
               hover
               className="h-full bg-bg-card/95 backdrop-blur border-border shadow-[0_14px_34px_rgba(0,0,0,0.4)] p-6 space-y-3"
             >
               <div className="w-11 h-11 rounded-xl bg-success/10 border border-success/25 text-success flex items-center justify-center">
-                <Zap className="w-5 h-5" />
+                <PlusCircle className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-text-primary group-hover:text-success transition-colors">
-                  {detections.length} {detections.length === 1 ? 'Detection' : 'Detections'} Today
+                  Enroll New Sound
                 </h3>
                 <p className="text-xs sm:text-sm text-text-secondary mt-1 leading-relaxed">
-                  {enabledCategories} predefined {enabledCategories === 1 ? 'category' : 'categories'} enabled with automatic media ducking.
+                  Record 5 short samples to train a personalized classifier on your device.
                 </p>
               </div>
               <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-medium text-success">
-                View Detection History
+                Add New Sound
                 <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </Card>
@@ -279,51 +270,6 @@ export default function DashboardPage() {
               </Link>
             ))}
           </div>
-        )}
-      </section>
-
-      {/* ══════ RECENT DETECTIONS ══════ */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-text-primary">Recent Detections</h2>
-          <Link to="/dashboard/history" className="text-xs text-accent-primary hover:underline">
-            View history
-          </Link>
-        </div>
-
-        {detections.length === 0 ? (
-          <Card>
-            <EmptyState
-              icon={<Activity className="w-7 h-7" />}
-              title="No detections yet"
-              description="Detections will appear here once the desktop agent is connected and monitoring."
-            />
-          </Card>
-        ) : (
-          <Card className="overflow-x-auto p-0">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-bg-elevated text-text-secondary text-xs uppercase">
-                <tr>
-                  <th className="px-4 py-3">Sound</th>
-                  <th className="px-4 py-3">Time</th>
-                  <th className="px-4 py-3">Confidence</th>
-                  <th className="px-4 py-3">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {detections.map((d) => (
-                  <tr key={d.id}>
-                    <td className="px-4 py-3 font-medium">{d.sound_name || d.sound_profile_id}</td>
-                    <td className="px-4 py-3 text-text-secondary">
-                      {new Date(d.detected_at).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-3">{Math.round(d.confidence * 100)}%</td>
-                    <td className="px-4 py-3 text-text-secondary">{d.action_performed}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
         )}
       </section>
     </div>

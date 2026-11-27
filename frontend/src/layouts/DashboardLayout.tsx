@@ -5,8 +5,6 @@ import {
   LayoutDashboard,
   Library,
   PlusCircle,
-  History,
-  Zap,
   Monitor,
   Settings,
   LogOut,
@@ -20,8 +18,6 @@ const navItems = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/dashboard/sounds', label: 'Sound Library', icon: Library, end: false },
   { to: '/dashboard/add-sound', label: 'Add Sound', icon: PlusCircle, end: false },
-  { to: '/dashboard/history', label: 'Detection History', icon: History, end: false },
-  { to: '/dashboard/actions', label: 'Actions', icon: Zap, end: false },
   { to: '/dashboard/agent', label: 'Desktop Agent', icon: Monitor, end: false },
   { to: '/dashboard/settings', label: 'Settings', icon: Settings, end: false },
 ];
@@ -32,8 +28,12 @@ export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
-  const fullName = user?.user_metadata?.full_name || 'EchoSense User';
   const email = user?.email || '';
+  const metaName = (user?.user_metadata?.full_name || '').trim();
+  const fullName =
+    metaName && metaName.toLowerCase() !== 'admin'
+      ? metaName
+      : email.split('@')[0] || 'User';
   const initials = fullName
     .split(' ')
     .map((n: string) => n[0])
